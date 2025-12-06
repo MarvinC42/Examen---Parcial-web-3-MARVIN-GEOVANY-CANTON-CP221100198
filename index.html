@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parcial3 - CP221100198</title>
+    <link rel="stylesheet" href="styles.css"> 
+</head>
+<body>
+
+    <header>
+        <h1>Parcial3 - CP221100198</h1>
+        
+        <nav>
+            <ul>
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#gamificacion">Gamificación</a></li>
+                <li><a href="#bases-de-datos">Bases de Datos</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section id="inicio">
+            <h2>👋 Bienvenid@</h2>
+            
+            <article>
+                <p>Bienvenido a nuestro sitio. Aquí encontrarás información y recursos interactivos sobre Gamificación y Bases de Datos.</p>
+                
+                <figure>
+                    <figcaption>Video Explicativo de Gamificación</figcaption>
+                    <video width="100%" height="auto" controls>
+                        <source src="gamificacion.mp4" type="video/mp4">
+                        <source src="gamificacion.webm" type="video/webm">
+                        Tu navegador no soporta la etiqueta de video.
+                    </video>
+                </figure>
+            </article>
+        </section>
+
+        ---
+
+        <section id="gamificacion">
+            <h2>🎮 Gamificación</h2>
+            
+            <article>
+                <p>¡Aprende jugando! Prueba tu conocimiento con este sencillo juego de ahorcado relacionado con el tema.</p>
+                
+                <div class="componente-interactivo">
+                    <h3>Juego de Ahorcado: ¡Adivina la Palabra!</h3>
+                    
+                    <div id="juego-ahorcado" style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap;">
+                        
+                        <div id="grafico-ahorcado">
+                            <figure>
+                                <figcaption>Dibujo de Ahorcado</figcaption> 
+                                <svg height="250" width="200" viewbox="0 0 200 250" style="border: 1px solid #ccc; background-color: #f7f7f7;">
+                                    <line x1="50" y1="240" x2="150" y2="240" stroke="#34495e" stroke-width="6" /> 
+                                    <line x1="100" y1="10" x2="100" y2="240" stroke="#34495e" stroke-width="6" /> 
+                                    <line x1="100" y1="10" x2="160" y2="10" stroke="#34495e" stroke-width="6" />
+                                    <line x1="160" y1="10" x2="160" y2="30" stroke="#34495e" stroke-width="4" />
+
+                                    <circle id="head" cx="160" cy="50" r="20" stroke="#c0392b" stroke-width="4" fill="transparent" visibility="hidden" />
+                                    <line id="body" x1="160" y1="70" x2="160" y2="150" stroke="#c0392b" stroke-width="4" visibility="hidden" />
+                                    <line id="left-arm" x1="160" y1="90" x2="140" y2="120" stroke="#c0392b" stroke-width="4" visibility="hidden" />
+                                    <line id="right-arm" x1="160" y1="90" x2="180" y2="120" stroke="#c0392b" stroke-width="4" visibility="hidden" />
+                                    <line id="left-leg" x1="160" y1="150" x2="140" y2="180" stroke="#c0392b" stroke-width="4" visibility="hidden" />
+                                    <line id="right-leg" x1="160" y1="150" x2="180" y2="180" stroke="#c0392b" stroke-width="4" visibility="hidden" />
+                                </svg>
+                            </figure>
+                        </div>
+
+                        <div id="controles">
+                            <p>Palabra: <span id="palabra-secreta" style="font-size: 1.5em; font-weight: bold; letter-spacing: 5px;"></span></p>
+                            <p>Intentos restantes: <span id="intentos" style="font-weight: bold;">6</span></p>
+                            <p>Letras usadas: <span id="letras-usadas"></span></p>
+                            <input type="text" id="input-letra" maxlength="1" placeholder="Introduce una letra" style="padding: 5px; margin-top: 10px;">
+                            <button onclick="adivinarLetra()" style="padding: 5px 10px;">Adivinar</button>
+                            <button onclick="iniciarJuego()" style="padding: 5px 10px; margin-left: 10px;">Reiniciar</button>
+                            <p id="mensaje-juego" style="margin-top: 10px; font-weight: 700;"></p>
+                        </div>
+
+                    </div>
+                    
+                    <script>
+                        const partesAhorcado = [
+                            document.getElementById('head'), 
+                            document.getElementById('body'), 
+                            document.getElementById('left-arm'), 
+                            document.getElementById('right-arm'), 
+                            document.getElementById('left-leg'), 
+                            document.getElementById('right-leg')
+                        ];
+
+                        const palabras = ["HTML", "CSS", "JAVASCRIPT", "GAMIFICACION", "SEMANTICA", "FLEXBOX"];
+                        let palabraSeleccionada = "";
+                        let palabraOculta = [];
+                        let intentosRestantes = 6;
+                        let letrasUsadas = [];
+
+                        const palabraSecretaSpan = document.getElementById('palabra-secreta');
+                        const intentosSpan = document.getElementById('intentos');
+                        const letrasUsadasSpan = document.getElementById('letras-usadas');
+                        const inputLetra = document.getElementById('input-letra');
+                        const mensajeJuego = document.getElementById('mensaje-juego');
+
+                        function dibujarParte() {
+                            const indexADibujar = 6 - intentosRestantes - 1;
+                            if (indexADibujar >= 0 && indexADibujar < partesAhorcado.length) {
+                                partesAhorcado[indexADibujar].setAttribute('visibility', 'visible');
+                            }
+                        }
+                        
+                        function limpiarDibujo() {
+                            partesAhorcado.forEach(parte => {
+                                parte.setAttribute('visibility', 'hidden');
+                            });
+                        }
+
+                        function iniciarJuego() {
+                            palabraSeleccionada = palabras[Math.floor(Math.random() * palabras.length)];
+                            palabraOculta = Array(palabraSeleccionada.length).fill('_');
+                            intentosRestantes = 6;
+                            letrasUsadas = [];
+                            
+                            limpiarDibujo(); 
+                            actualizarPantalla();
+                            mensajeJuego.textContent = "¡Adivina la palabra relacionada con desarrollo web!";
+                            inputLetra.disabled = false;
+                        }
+
+                        function actualizarPantalla() {
+                            palabraSecretaSpan.textContent = palabraOculta.join(' ');
+                            intentosSpan.textContent = intentosRestantes;
+                            letrasUsadasSpan.textContent = letrasUsadas.join(', ');
+                            inputLetra.value = '';
+                        }
+
+                        function adivinarLetra() {
+                            const letra = inputLetra.value.toUpperCase();
+                            inputLetra.focus();
+
+                            if (!letra || !/^[A-Z]$/.test(letra)) {
+                                mensajeJuego.textContent = "Por favor, introduce solo una letra válida (A-Z).";
+                                return;
+                            }
+
+                            if (letrasUsadas.includes(letra)) {
+                                mensajeJuego.textContent = `Ya has usado la letra "${letra}".`;
+                                return;
+                            }
+
+                            letrasUsadas.push(letra);
+                            
+                            let letraEncontrada = false;
+                            for (let i = 0; i < palabraSeleccionada.length; i++) {
+                                if (palabraSeleccionada[i] === letra) {
+                                    palabraOculta[i] = letra;
+                                    letraEncontrada = true;
+                                }
+                            }
+
+                            if (letraEncontrada) {
+                                mensajeJuego.textContent = `¡Bien! La letra "${letra}" es correcta.`;
+                            } else {
+                                intentosRestantes--;
+                                dibujarParte(); 
+                                mensajeJuego.textContent = `Fallaste. La letra "${letra}" no está.`;
+                            }
+
+                            verificarEstadoJuego();
+                            actualizarPantalla();
+                        }
+                        
+                        function verificarEstadoJuego() {
+                            if (palabraOculta.join('') === palabraSeleccionada) {
+                                mensajeJuego.textContent = `¡Felicidades! Ganaste. La palabra era "${palabraSeleccionada}".`;
+                                inputLetra.disabled = true;
+                            } else if (intentosRestantes <= 0) {
+                                mensajeJuego.textContent = `¡Juego Terminado! Perdiste. La palabra era "${palabraSeleccionada}".`;
+                                inputLetra.disabled = true;
+                            }
+                        }
+
+                        window.onload = iniciarJuego;
+                    </script>
+                </div>
+            </article>
+        </section>
+
+        ---
+
+        <section id="bases-de-datos">
+            <h2>🗄️ Infografía de Bases de Datos</h2>
+            
+            <article>
+                <p>A continuación, se te presenta una infografía sobre lo que son las Bases de Datos.</p>
+                
+                <figure>
+                    <figcaption>Infografía sobre Sistemas de Bases de Datos</figcaption>
+                    <embed src="infografia.pdf" type="application/pdf" width="100%" height="800px">
+                </figure>
+            </article>
+        </section>
+
+        ---
+
+        <section id="contacto">
+            <h2>📧 Contacto</h2>
+            <p>Información de contacto o formulario.</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2025 | Derechos Reservados | Marvin Geovany Canton /Sitio</p>
+        
+        <nav aria-label="Redes Sociales">
+            <ul>
+                <li><a href="#">Facebook GamificacionUma</a></li>
+                <li><a href="#">Twitter GamificacionUma</a></li>
+                <li><a href="#">LinkedIn gamificacionuma.sv</a></li>
+            </ul>
+        </nav>
+    </footer>
+
+</body>
+</html>
